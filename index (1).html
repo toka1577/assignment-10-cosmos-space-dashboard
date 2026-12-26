@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COSMOS - Space Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+      window.FontAwesomeConfig = { autoReplaceSvg: "nest" };
+    </script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --space-dark: #0a0e27;
+        --space-blue: #1e3a8a;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: linear-gradient(135deg, #0a0e27 0%, #0f172a 50%, #1e3a8a 100%);
+        min-height: 100vh;
+        color: #fff;
+      }
+      .font-space {
+        font-family: "Space Grotesk", sans-serif;
+      }
+      .sidebar-mobile {
+        transform: translateX(-100%);
+        z-index: 50;
+      }
+      .sidebar-mobile.open {
+        transform: translateX(0);
+      }
+      @media (min-width: 1024px) {
+        .sidebar-mobile {
+          transform: translateX(0);
+        }
+      }
+      .date-input-wrapper {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid #334155;
+        border-radius: 0.75rem;
+        padding: 0.45rem 0.75rem;
+        cursor: pointer;
+      }
+      .custom-date-input {
+        background: transparent;
+        color: #fff;
+        border: none;
+        outline: none;
+        font-size: 0.875rem;
+        color-scheme: dark;
+      }
+      .planet-card.active {
+        border-color: var(--planet-color, #3b82f6) !important;
+        box-shadow: 0 0 0 1px var(--planet-color, #3b82f6);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside
+      id="sidebar"
+      class="fixed top-0 left-0 h-full w-64 bg-slate-900 border-r border-slate-800 flex flex-col transition-transform duration-300 sidebar-mobile"
+    >
+      <div class="p-4 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-rocket text-white text-lg"></i>
+          </div>
+          <div>
+            <h1
+              class="text-lg font-space font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent"
+            >
+              COSMOS
+            </h1>
+            <p class="text-xs text-slate-400">Space Dashboard</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+        <a
+          href="#"
+          data-section="today-in-space"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 bg-blue-500/10 text-blue-400 rounded-lg font-medium transition-colors"
+        >
+          <i class="fas fa-image w-5"></i>
+          <span>Today in Space</span>
+        </a>
+        <a
+          href="#"
+          data-section="launches"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 text-slate-300 hover:bg-slate-800 rounded-lg font-medium transition-colors"
+        >
+          <i class="fas fa-rocket w-5"></i>
+          <span>Launches</span>
+        </a>
+        <a
+          href="#"
+          data-section="planets"
+          class="nav-link flex items-center gap-3 px-3 py-2.5 text-slate-300 hover:bg-slate-800 rounded-lg font-medium transition-colors"
+        >
+          <i class="fas fa-globe w-5"></i>
+          <span>Planets</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800">
+        <div
+          class="flex items-center gap-3 px-3 py-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors"
+        >
+          <div
+            class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center"
+          >
+            <i class="fas fa-user text-white text-sm"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold truncate">Space Explorer</p>
+            <p class="text-xs text-slate-400 truncate">explorer@cosmos.space</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Header -->
+    <header
+      id="header"
+      class="fixed top-0 left-0 lg:left-64 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800"
+    >
+      <div class="px-4 lg:px-8 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3 lg:gap-6">
+          <button
+            id="sidebar-toggle"
+            class="lg:hidden w-10 h-10 flex items-center justify-center bg-slate-800 rounded-lg hover:bg-slate-700"
+          >
+            <i class="fas fa-bars text-white"></i>
+          </button>
+          <div>
+            <h2
+              class="text-lg lg:text-xl font-space font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent"
+            >
+              Space Explorer Dashboard
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">
+              Real-time space data from NASA, SpaceDevs & Solar System API
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-2 md:gap-3 px-3 py-2 bg-slate-800/60 border border-slate-700 rounded-xl text-xs"
+        >
+          <span class="flex items-center gap-1.5 text-slate-300">
+            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            <span class="hidden sm:inline">Live Data</span>
+          </span>
+          <span class="text-slate-700">|</span>
+          <span class="flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fas fa-globe text-blue-400"></i>
+            <span id="planets-count">8 Planets</span>
+          </span>
+          <span class="text-slate-700 hidden sm:inline">|</span>
+          <span class="hidden sm:flex items-center gap-1.5 text-slate-300 font-semibold">
+            <i class="fas fa-rocket text-purple-400"></i>
+            <span id="launches-count">Loading...</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="lg:ml-64 pt-[84px]">
+      <!-- 1. Today in Space -->
+      <section
+        id="today-in-space"
+        data-section="today-in-space"
+        class="app-section min-h-screen py-6 px-4 lg:px-6"
+      >
+        <div class="max-w-7xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-xl md:text-2xl font-space font-bold mb-1">Today in Space</h2>
+              <p id="apod-date" class="text-slate-400 text-xs md:text-sm">
+                Astronomy Picture of the Day - Loading...
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="apod-date-input" class="date-input-wrapper">
+                <input
+                  type="date"
+                  id="apod-date-input"
+                  class="custom-date-input"
+                  min="1995-06-16"
+                />
+              </label>
+              <button
+                id="load-date-btn"
+                class="px-4 py-2 bg-blue-500 rounded-xl hover:bg-blue-600 transition-colors font-semibold text-sm flex items-center gap-2 cursor-pointer"
+              >
+                <i class="fas fa-search"></i>
+                <span class="hidden sm:inline">Load</span>
+              </button>
+              <button
+                id="today-apod-btn"
+                class="px-4 py-2 bg-slate-800 border border-slate-700 rounded-xl hover:bg-slate-700 transition-colors font-semibold text-sm cursor-pointer"
+              >
+                Today
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2">
+              <div
+                id="apod-image-container"
+                class="relative rounded-2xl overflow-hidden h-[320px] md:h-[450px] lg:h-[580px] bg-slate-800/60 border border-slate-700 flex items-center justify-center"
+              >
+                <div id="apod-loading" class="text-center p-6">
+                  <i class="fas fa-spinner fa-spin text-4xl text-blue-400 mb-3"></i>
+                  <p class="text-slate-300 font-medium">Loading APOD...</p>
+                </div>
+                <img
+                  id="apod-image"
+                  class="w-full h-full object-cover hidden"
+                  alt="Astronomy Picture of the Day"
+                />
+                <iframe
+                  id="apod-video"
+                  class="w-full h-full hidden"
+                  allowfullscreen
+                ></iframe>
+                <div
+                  id="apod-error"
+                  class="hidden text-center p-6 max-w-md"
+                >
+                  <i class="fas fa-exclamation-triangle text-4xl text-red-400 mb-3"></i>
+                  <p class="text-lg font-semibold mb-1">Failed to load today's image</p>
+                  <p id="apod-error-msg" class="text-sm text-slate-400">
+                    Check API key, rate limit, or try another date.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+                <h3 id="apod-title" class="text-xl md:text-2xl font-semibold mb-2">Loading...</h3>
+                <p id="apod-date-detail" class="text-sm text-slate-400 mb-4">
+                  <i class="far fa-calendar mr-2"></i>--
+                </p>
+                <p id="apod-explanation" class="text-slate-300 leading-relaxed text-sm mb-4">
+                  Fetching explanation from NASA APOD API...
+                </p>
+                <div id="apod-copyright" class="text-xs text-slate-400 italic"></div>
+              </div>
+
+              <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6">
+                <h4 class="font-semibold mb-3 flex items-center">
+                  <i class="fas fa-info-circle text-blue-400 mr-2"></i>
+                  Image Details
+                </h4>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Date</span>
+                    <span id="apod-date-info" class="font-medium">Loading...</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Media Type</span>
+                    <span id="apod-media-type" class="font-medium">Loading...</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Source</span>
+                    <span class="font-medium">NASA APOD</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Launches -->
+      <section
+        id="launches"
+        data-section="launches"
+        class="app-section hidden min-h-screen py-6 px-4 lg:px-6"
+      >
+        <div class="max-w-7xl mx-auto">
+          <div class="mb-6">
+            <h2 class="text-2xl md:text-3xl font-space font-bold mb-1">Upcoming Launches</h2>
+            <p class="text-slate-400 text-sm">Real-time tracking from The Space Devs API</p>
+          </div>
+          <div id="featured-launch" class="mb-8"></div>
+          <h3 class="text-xl font-semibold mb-4">All Upcoming Launches</h3>
+          <div
+            id="launches-grid"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          ></div>
+        </div>
+      </section>
+
+      <!-- 3. Planets -->
+      <section
+        id="planets"
+        data-section="planets"
+        class="app-section hidden min-h-screen py-6 px-4 lg:px-6"
+      >
+        <div class="max-w-7xl mx-auto">
+          <div class="mb-6">
+            <h2 class="text-xl md:text-2xl font-space font-bold mb-1">Explore Our Solar System</h2>
+            <p class="text-slate-400 text-xs md:text-sm">
+              Data from Solar System OpenData API
+            </p>
+          </div>
+
+          <div
+            id="planets-grid"
+            class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 md:gap-4 mb-8"
+          ></div>
+
+          <div
+            id="planet-details"
+            class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6"
+          >
+            <p class="text-slate-400 text-sm">Select a planet above to inspect its stats.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const NASA_API_KEY = "DEMO_KEY"; // بدّليه بمفتاحك من api.nasa.gov لو حصل 429
+
+      const PLANET_META = [
+        { id: "mercury", apiName: "Mercury", color: "#eab308", au: "0.39 AU", icon: "fa-circle" },
+        { id: "venus", apiName: "Venus", color: "#f97316", au: "0.72 AU", icon: "fa-sun" },
+        { id: "earth", apiName: "Earth", color: "#3b82f6", au: "1.00 AU", icon: "fa-earth-americas" },
+        { id: "mars", apiName: "Mars", color: "#ef4444", au: "1.52 AU", icon: "fa-circle-dot" },
+        { id: "jupiter", apiName: "Jupiter", color: "#d97706", au: "5.20 AU", icon: "fa-globe" },
+        { id: "saturn", apiName: "Saturn", color: "#eab308", au: "9.58 AU", icon: "fa-ring" },
+        { id: "uranus", apiName: "Uranus", color: "#22d3ee", au: "19.2 AU", icon: "fa-dharmachakra" },
+        { id: "neptune", apiName: "Neptune", color: "#6366f1", au: "30.1 AU", icon: "fa-water" },
+      ];
+
+      function getTodayUTC() {
+        return new Date().toISOString().split("T")[0];
+      }
+
+      // Navigation
+      const sections = document.querySelectorAll(".app-section");
+      const navLinks = document.querySelectorAll(".nav-link");
+      const sidebar = document.getElementById("sidebar");
+
+      function showSection(sectionId) {
+        sections.forEach((sec) => {
+          sec.classList.toggle("hidden", sec.dataset.section !== sectionId);
+        });
+        navLinks.forEach((link) => {
+          const active = link.dataset.section === sectionId;
+          link.classList.toggle("bg-blue-500/10", active);
+          link.classList.toggle("text-blue-400", active);
+          link.classList.toggle("text-slate-300", !active);
+        });
+        sidebar.classList.remove("open");
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          showSection(link.dataset.section);
+        });
+      });
+
+      document.getElementById("sidebar-toggle").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+      });
+
+      // 1. NASA APOD
+      const dateInput = document.getElementById("apod-date-input");
+      dateInput.max = getTodayUTC();
+      dateInput.value = getTodayUTC();
+
+      async function loadAPOD(dateStr = "") {
+        const loadingEl = document.getElementById("apod-loading");
+        const imgEl = document.getElementById("apod-image");
+        const videoEl = document.getElementById("apod-video");
+        const errorEl = document.getElementById("apod-error");
+
+        loadingEl.classList.remove("hidden");
+        imgEl.classList.add("hidden");
+        videoEl.classList.add("hidden");
+        errorEl.classList.add("hidden");
+
+        try {
+          const url = new URL("https://api.nasa.gov/planetary/apod");
+          url.searchParams.set("api_key", NASA_API_KEY);
+          if (dateStr) url.searchParams.set("date", dateStr);
+
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          document.getElementById("apod-date").textContent = `Astronomy Picture of the Day - ${data.date}`;
+          document.getElementById("apod-title").textContent = data.title || "Untitled";
+          document.getElementById("apod-date-detail").innerHTML = `<i class="far fa-calendar mr-2"></i>${data.date}`;
+          document.getElementById("apod-explanation").textContent = data.explanation || "";
+          document.getElementById("apod-copyright").textContent = data.copyright ? `© ${data.copyright}` : "© NASA";
+          document.getElementById("apod-date-info").textContent = data.date;
+          document.getElementById("apod-media-type").textContent = data.media_type === "video" ? "Video" : "Image";
+
+          if (data.media_type === "video") {
+            videoEl.src = data.url;
+            videoEl.classList.remove("hidden");
+          } else {
+            imgEl.src = data.hdurl || data.url;
+            imgEl.classList.remove("hidden");
+          }
+        } catch (err) {
+          document.getElementById("apod-error-msg").textContent = `Error: ${err.message}`;
+          document.getElementById("apod-date-info").textContent = "Failed";
+          document.getElementById("apod-media-type").textContent = "Unknown";
+          errorEl.classList.remove("hidden");
+        } finally {
+          loadingEl.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("load-date-btn").addEventListener("click", () => {
+        loadAPOD(dateInput.value);
+      });
+      document.getElementById("today-apod-btn").addEventListener("click", () => {
+        const today = getTodayUTC();
+        dateInput.value = today;
+        loadAPOD(today);
+      });
+
+      // 2. SpaceDevs Launches
+      async function loadLaunches() {
+        const featuredEl = document.getElementById("featured-launch");
+        const gridEl = document.getElementById("launches-grid");
+        gridEl.innerHTML = `<p class="text-slate-400 col-span-full">Loading launches...</p>`;
+
+        try {
+          const res = await fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=9");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const list = data.results || [];
+
+          document.getElementById("launches-count").textContent = `${list.length} Launches`;
+
+          if (!list.length) {
+            gridEl.innerHTML = `<p class="text-slate-400 col-span-full">No upcoming launches found.</p>`;
+            return;
+          }
+
+          const first = list[0];
+          const daysLeft = Math.max(0, Math.ceil((new Date(first.net) - Date.now()) / 86400000));
+          featuredEl.innerHTML = `
+            <div class="bg-slate-800/40 border border-slate-700 rounded-3xl p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs font-semibold">Featured Launch</span>
+                  <span class="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-xs font-semibold">${first.status?.abbrev || "TBD"}</span>
+                </div>
+                <h3 class="text-2xl lg:text-3xl font-bold mb-2">${first.name}</h3>
+                <p class="text-slate-400 text-sm mb-4">${first.launch_service_provider?.name || "Unknown"} • ${first.pad?.location?.name || "TBD"}</p>
+                <div class="inline-flex items-center gap-3 px-4 py-2.5 bg-blue-500/15 rounded-xl mb-4">
+                  <i class="fas fa-clock text-blue-400 text-xl"></i>
+                  <div>
+                    <p class="text-xl font-bold text-blue-400">${daysLeft}</p>
+                    <p class="text-xs text-slate-400">Days Until Launch</p>
+                  </div>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">${first.mission?.description || "No mission description available."}</p>
+              </div>
+              <div class="rounded-2xl overflow-hidden bg-slate-900 min-h-[260px] flex items-center justify-center">
+                ${
+                  first.image
+                    ? `<img src="${first.image}" alt="${first.name}" class="w-full h-full object-cover" />`
+                    : `<i class="fas fa-rocket text-7xl text-slate-700"></i>`
+                }
+              </div>
+            </div>
+          `;
+
+          gridEl.innerHTML = list
+            .slice(1)
+            .map(
+              (item) => `
+              <article class="bg-slate-800/50 border border-slate-700 rounded-2xl overflow-hidden flex flex-col">
+                <div class="h-44 bg-slate-900 relative flex items-center justify-center">
+                  ${
+                    item.image
+                      ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" loading="lazy" />`
+                      : `<i class="fas fa-rocket text-5xl text-slate-700"></i>`
+                  }
+                  <span class="absolute top-3 right-3 px-3 py-1 bg-slate-900/80 border border-slate-700 rounded-full text-xs font-semibold">
+                    ${item.status?.abbrev || "TBD"}
+                  </span>
+                </div>
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h4 class="font-bold text-base mb-1 line-clamp-2">${item.name}</h4>
+                    <p class="text-xs text-slate-400 mb-3">${item.launch_service_provider?.name || "Unknown"}</p>
+                  </div>
+                  <div class="text-xs text-slate-300 space-y-1 border-t border-slate-700 pt-3">
+                    <p><i class="far fa-calendar mr-1.5 text-slate-500"></i>${new Date(item.net).toUTCString()}</p>
+                    <p class="truncate"><i class="fas fa-map-marker-alt mr-1.5 text-slate-500"></i>${item.pad?.name || "TBD"}</p>
+                  </div>
+                </div>
+              </article>
+            `
+            )
+            .join("");
+        } catch (err) {
+          document.getElementById("launches-count").textContent = "Error";
+          gridEl.innerHTML = `<p class="text-red-400 col-span-full">Failed to load launches: ${err.message}</p>`;
+        }
+      }
+
+      // 3. Solar System OpenData API
+      let planetsDataMap = new Map();
+
+      function renderPlanetDetails(meta) {
+        const body = planetsDataMap.get(meta.apiName.toLowerCase());
+        const detailsEl = document.getElementById("planet-details");
+        const moonsCount = body?.moons ? body.moons.length : 0;
+        const gravity = body?.gravity ?? "N/A";
+        const mass = body?.mass ? `${body.mass.massValue} × 10^${body.mass.massExponent} kg` : "N/A";
+        const temp = body?.avgTemp ? `${(body.avgTemp - 273.15).toFixed(1)} °C` : "N/A";
+        const radius = body?.meanRadius ? `${body.meanRadius.toLocaleString()} km` : "N/A";
+
+        detailsEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <h3 class="text-2xl font-space font-bold" style="color:${meta.color}">${meta.apiName}</h3>
+            <span class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+              Distance: ${meta.au}
+            </span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+            <div class="bg-slate-900/60 p-4 rounded-xl">
+              <p class="text-slate-400 text-xs mb-1">Gravity</p>
+              <p class="font-semibold">${gravity} m/s²</p>
+            </div>
+            <div class="bg-slate-900/60 p-4 rounded-xl">
+              <p class="text-slate-400 text-xs mb-1">Moons</p>
+              <p class="font-semibold">${moonsCount}</p>
+            </div>
+            <div class="bg-slate-900/60 p-4 rounded-xl">
+              <p class="text-slate-400 text-xs mb-1">Mean Radius</p>
+              <p class="font-semibold">${radius}</p>
+            </div>
+            <div class="bg-slate-900/60 p-4 rounded-xl">
+              <p class="text-slate-400 text-xs mb-1">Avg Temp</p>
+              <p class="font-semibold">${temp}</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 mt-4">Mass: <span class="text-slate-200">${mass}</span></p>
+        `;
+      }
+
+      async function loadPlanets() {
+        const gridEl = document.getElementById("planets-grid");
+        gridEl.innerHTML = PLANET_META.map(
+          (p) => `
+            <button
+              type="button"
+              data-planet-id="${p.id}"
+              style="--planet-color:${p.color}"
+              class="planet-card bg-slate-800/50 border border-slate-700 rounded-2xl p-4 text-center hover:scale-105 transition-all cursor-pointer"
+            >
+              <div class="h-16 flex items-center justify-center mb-2">
+                <i class="fas ${p.icon} text-3xl" style="color:${p.color}"></i>
+              </div>
+              <h4 class="font-semibold text-sm">${p.apiName}</h4>
+              <p class="text-xs text-slate-400">${p.au}</p>
+            </button>
+          `
+        ).join("");
+
+        gridEl.querySelectorAll(".planet-card").forEach((card, idx) => {
+          card.addEventListener("click", () => {
+            gridEl.querySelectorAll(".planet-card").forEach((c) => c.classList.remove("active"));
+            card.classList.add("active");
+            renderPlanetDetails(PLANET_META[idx]);
+          });
+        });
+
+        try {
+          const res = await fetch("https://api.le-systeme-solaire.net/rest/bodies/?filter[]=isPlanet,eq,true");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          (data.bodies || []).forEach((b) => {
+            planetsDataMap.set((b.englishName || "").toLowerCase(), b);
+          });
+        } catch (err) {
+          console.warn("Planets API fallback:", err.message);
+        }
+
+        gridEl.querySelector(".planet-card")?.classList.add("active");
+        renderPlanetDetails(PLANET_META[0]);
+      }
+
+      // Init
+      loadAPOD(getTodayUTC());
+      loadLaunches();
+      loadPlanets();
+    </script>
+  </body>
+</html>
